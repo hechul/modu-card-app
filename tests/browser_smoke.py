@@ -1,6 +1,13 @@
+import os
 from playwright.sync_api import sync_playwright, expect
+SYSTEM_CHROMIUM = '/usr/bin/chromium'
 with sync_playwright() as p:
-    browser = p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--disable-dev-shm-usage'])
+    # 로컬 시스템 Chromium이 있으면 그것을, 없으면 Playwright 기본 Chromium을 쓴다.
+    browser = (
+        p.chromium.launch(executable_path=SYSTEM_CHROMIUM, args=['--no-sandbox', '--disable-dev-shm-usage'])
+        if os.path.exists(SYSTEM_CHROMIUM)
+        else p.chromium.launch()
+    )
     for width in [320,390,430]:
         page=browser.new_page(viewport={'width':width,'height':844})
         errors=[]
@@ -8,6 +15,7 @@ with sync_playwright() as p:
         page.add_init_script("""Object.defineProperty(navigator,'clipboard',{value:{writeText:async()=>{throw Error('test denied')}}}); document.execCommand=()=>false;""")
         page.goto('http://127.0.0.1:4176/',wait_until='domcontentloaded',timeout=15000)
         expect(page.get_by_role('heading',name='모두의카드 계산기')).to_be_visible()
+        page.get_by_role('button',name='예상 환급액 보기').click()
         def result(n,b):
             expect(page.locator('.refund b')).to_have_text(n)
             expect(page.locator('.burden b')).to_have_text(b+'원')
@@ -61,6 +69,7 @@ with sync_playwright() as p:
         }};
     """)
     page.goto('http://127.0.0.1:4176/')
+    page.get_by_role('button',name='예상 환급액 보기').click()
     amount = page.get_by_label('월 교통비', exact=True)
     for n in range(6):
         amount.fill(str(80000 + n))
@@ -71,6 +80,7 @@ with sync_playwright() as p:
     toggle.click()
     expect(page.get_by_role('status').filter(has_text='알림 설정을 저장했어요.')).to_be_visible()
     page.reload()
+    page.get_by_role('button',name='예상 환급액 보기').click()
     expect(toggle).not_to_be_checked()
     expect(page.locator('.history-item')).to_have_count(5)
     page.locator('.history-item').first.click()

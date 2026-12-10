@@ -44,8 +44,11 @@ export function App() {
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState('');
+  const [notifyStatus, setNotifyStatus] = useState('');
   const [manual, setManual] = useState('');
+  const [view, setView] = useState(0);
   const manualField = useRef<HTMLTextAreaElement>(null);
+  const resultRef = useRef<HTMLElement>(null);
   const r = compute(input);
 
   useEffect(() => {
@@ -60,6 +63,9 @@ export function App() {
   useEffect(() => {
     if (manual) manualField.current?.select();
   }, [manual]);
+  useEffect(() => {
+    if (view > 0) resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [view]);
 
   function change(next: Input) {
     setInput(next);
@@ -121,26 +127,25 @@ export function App() {
     setBusy(true);
     setNotify(!notify);
     const saved = await write(Storage, notifyKey, notify ? '0' : '1');
-    setStatus(saved ? '알림 설정을 저장했어요.' : '알림 설정은 이 화면에만 반영했어요.');
+    setNotifyStatus(saved ? '알림 설정을 저장했어요.' : '알림 설정은 이 화면에만 반영했어요.');
     setBusy(false);
   }
   const disabled = !ready || busy;
   return (
     <main className="app">
       <header className="hero">
+        <h1>{displayName}</h1>
         <span className="badge">
           <span className="dot" />
-          2026.12 이용분 기준
+          2026.12 기준
         </span>
-        <h1>{displayName}</h1>
-        <p>
-          이번 달 대중교통 이용액으로
-          <br />
-          <b>내 예상 환급액</b>을 비교해 보세요.
-        </p>
       </header>
       <Inputs input={input} set={change} />
-      <section className="result" aria-label="계산 결과">
+      <button className="btn primary cta" onClick={() => setView((v) => v + 1)}>
+        예상 환급액 보기
+      </button>
+      {view > 0 && (
+        <section className="result" aria-label="계산 결과" ref={resultRef} id="result">
         <Results r={r} busan={input.region === 'busan'} />
         <div className="actions">
           <button className="btn primary" disabled={disabled} onClick={() => action('copy')}>
@@ -182,6 +187,7 @@ export function App() {
           </div>
         </details>
       </section>
+      )}
       <section className="history">
         <div className="history-head">
           <h2>최근 계산</h2>
@@ -251,6 +257,9 @@ export function App() {
           disabled={disabled}
           change={toggleNotify}
         />
+        <p className="status notify-status" role="status">
+          {notifyStatus}
+        </p>
       </section>
       <footer className="foot">
         <p className="disclaimer">

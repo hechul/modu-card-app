@@ -71,6 +71,13 @@ def open_page(page):
     page.wait_for_timeout(300)
 
 
+def show_result(page):
+    """예상 환급액 보기 — 결과는 버튼을 눌러야 나타난다."""
+    if page.locator(".result").count() == 0:
+        page.locator("button", has_text="예상 환급액 보기").click()
+        page.wait_for_timeout(450)
+
+
 def chip(page, group, name):
     page.locator(f'[aria-label="{group}"] button', has_text=name).first.click()
 
@@ -101,6 +108,7 @@ def read_state(page):
         busanRows,
         methodsHead: [...document.querySelectorAll('.methods-head h3')].map(e => e.textContent.trim()),
         status: txt(document.querySelector('.status')),
+        notifyStatus: txt(document.querySelector('.notify-status')),
         manual: txt(document.querySelector('.manual')),
         history: [...document.querySelectorAll('.history-item')].map(e => e.textContent.replace(/\\s+/g,' ').trim()),
         notify: (document.querySelector('[aria-label="혜택 알림 받기"]') || {}).getAttribute ? document.querySelector('[aria-label="혜택 알림 받기"]').getAttribute('aria-checked') : null,
@@ -129,6 +137,7 @@ def set_total(page, value):
 
 def set_trips(page, n, current=40):
     """Adjust the stepper from its current value to n."""
+    open_more(page)
     cur = current
     dec = page.locator('button[aria-label="이용 횟수 줄이기"]')
     inc = page.locator('button[aria-label="이용 횟수 늘리기"]')
@@ -145,7 +154,7 @@ def open_more(page):
     d = page.locator('details.more')
     if not d.evaluate("el => el.open"):
         d.locator("summary").click()
-    page.wait_for_timeout(80)
+    page.wait_for_timeout(120)
 
 
 def compare(page, name, exp):
@@ -178,6 +187,37 @@ def run():
             page.on("console", lambda m: errors.append(f"console.{m.type}: {m.text}") if m.type == "error" else None)
             open_page(page)
 
+            # --- 첫 화면 (간단 입력) ---
+            check("첫 화면 · 결과 숨김", page.locator(".result").count(), 0)
+            check("첫 화면 · 상세 조건 기본 접힘", page.locator("details.more").evaluate("el => el.open"), False)
+            check("첫 화면 · 금액 기본값", page.locator('input[aria-label="월 교통비"]').input_value(), "80,000")
+            check("첫 화면 · 지역 칩 3개", page.locator('[aria-label="지역"] button').count(), 3)
+            check("첫 화면 · 대상 칩 5개", page.locator('[aria-label="대상"] button').count(), 5)
+            page.locator(".preset", has_text="5만").click()
+            page.wait_for_timeout(120)
+            check("빠른 금액 5만", page.locator('input[aria-label="월 교통비"]').input_value(), "50,000")
+            page.locator(".preset", has_text="12만").click()
+            page.wait_for_timeout(120)
+            check("빠른 금액 12만", page.locator('input[aria-label="월 교통비"]').input_value(), "120,000")
+            check("빠른 금액 · 선택 표시", page.locator(".preset", has_text="12만").get_attribute("aria-pressed"), "true")
+            page.locator(".preset", has_text="8만").click()
+            page.wait_for_timeout(120)
+            check("빠른 금액 8만 복귀", page.locator('input[aria-label="월 교통비"]').input_value(), "80,000")
+            page.set_viewport_size({"width": 390, "height": 643})
+            page.wait_for_timeout(250)
+            first = page.evaluate("""() => {
+              const cta = document.querySelector('.cta').getBoundingClientRect();
+              return {bottom: Math.round(cta.bottom), vh: window.innerHeight, y: window.scrollY};
+            }""")
+            print(f"   첫 화면 버튼 하단 {first['bottom']}px / 화면 {first['vh']}px (스크롤 {first['y']})")
+            check("첫 화면 390×643 · 스크롤 없이 입력~버튼", first["bottom"] <= first["vh"] and first["y"] == 0, True)
+            page.set_viewport_size({"width": 390, "height": 844})
+            page.wait_for_timeout(250)
+
+            show_result(page)
+            check("결과 보기 · 결과 표시", page.locator(".result").count(), 1)
+            open_more(page)
+
             # --- 기본값 ---
             ok, s = compare(page, "기본값 수도권·일반 80,000/40", ref())
             check("기본값 · 히어로 제목", page.locator("h1").inner_text(), "모두의카드 계산기")
@@ -195,7 +235,8 @@ def run():
             set_basic(page, "수도권", "일반")
 
             # --- 광역 3,000원 이상 ---
-            page.locator('[aria-label="광역버스·GTX 탔어요"]').click()
+            open_more(page)
+            page.locator('[aria-label="광역 3,000원 이상 포함"]').click()
             page.locator('input[aria-label="3,000원 이상 이용액"]').fill("50000")
             set_total(page, "130000")
             compare(page, "수도권·일반 130,000·광역 50,000", ref(total=130000, high=50000, high_on=True))
@@ -204,30 +245,30 @@ def run():
             page.locator('input[aria-label="3,000원 이상 이용액"]').fill("90000")
             ok, s = compare(page, "광역 클램프 50,000·고액 90,000", ref(total=50000, high=90000, high_on=True))
             check("광역 클램프 · 경고", any("3,000원 이상 이용액을" in w for w in s["warns"]), True)
-            page.locator('[aria-label="광역버스·GTX 탔어요"]').click()
+            page.locator('[aria-label="광역 3,000원 이상 포함"]').click()
             page.locator('input[aria-label="3,000원 이상 이용액"]').count()
 
             # --- 시차시간대 ---
             set_total(page, "80000")
             open_more(page)
-            page.locator('[aria-label="출퇴근 시차시간대 이용"]').click()
+            page.locator('[aria-label="시차출근 30%p"]').click()
             page.locator('input[aria-label="시차시간대 이용액"]').fill("40000")
             compare(page, "수도권·일반 80,000·시차 40,000", ref(total=80000, offset=40000, offset_on=True))
             # 시차 클램프
             page.locator('input[aria-label="시차시간대 이용액"]').fill("200000")
             ok, s = compare(page, "시차 클램프 80,000·시차 200,000", ref(total=80000, offset=200000, offset_on=True))
             check("시차 클램프 · 경고", any("시차시간대 이용액을" in w for w in s["warns"]), True)
-            page.locator('[aria-label="출퇴근 시차시간대 이용"]').click()
+            page.locator('[aria-label="시차출근 30%p"]').click()
 
             # --- 15회 미만 / 첫 달 ---
             set_total(page, "40000")
             set_trips(page, 10, current=40)
             ok, s = compare(page, "15회 미만 40,000/10", ref(total=40000, trips=10))
             check("15회 미만 · 경고", any("월 15회 미만" in w for w in s["warns"]), True)
-            page.locator('[aria-label="이번 달이 가입 첫 달"]').click()
+            page.locator('[aria-label="15회 미만·첫 달"]').click()
             ok, s = compare(page, "15회 미만 + 가입 첫 달", ref(total=40000, trips=10, first=True))
             check("가입 첫 달 · 경고 사라짐", [w for w in s["warns"] if "월 15회 미만" in w], [])
-            page.locator('[aria-label="이번 달이 가입 첫 달"]').click()
+            page.locator('[aria-label="15회 미만·첫 달"]').click()
             set_trips(page, 15, current=10)
             compare(page, "15회 경계(15회)", ref(total=40000, trips=15))
             set_trips(page, 40, current=15)
@@ -252,7 +293,7 @@ def run():
 
             # --- 편도 모드 ---
             set_total(page, "80000")
-            page.locator('.seg button', has_text="편도 요금 × 횟수").click()
+            page.locator('.seg button', has_text="편도×횟수").click()
             page.wait_for_timeout(120)
             s = read_state(page)
             check("편도 전환 · 편도요금 2,000", page.locator('input[aria-label="편도 요금"]').input_value(), "2,000")
@@ -264,34 +305,34 @@ def run():
             page.locator('input[aria-label="월 이용 횟수"]').fill("30")
             page.wait_for_timeout(100)
             check("편도 4,000 · 광역 토글 자동 ON",
-                  page.locator('[aria-label="광역버스·GTX 탔어요"]').get_attribute("aria-checked"), "true")
+                  page.locator('[aria-label="광역 3,000원 이상 포함"]').get_attribute("aria-checked"), "true")
             compare(page, "편도 4,000×30", ref(mode="trip", fare=4000, count=30))
             # 편도 3,000 미만 자동 OFF·비활성
             page.locator('input[aria-label="편도 요금"]').fill("1500")
             page.wait_for_timeout(100)
             check("편도 1,500 · 광역 토글 OFF",
-                  page.locator('[aria-label="광역버스·GTX 탔어요"]').get_attribute("aria-checked"), "false")
+                  page.locator('[aria-label="광역 3,000원 이상 포함"]').get_attribute("aria-checked"), "false")
             check("편도 1,500 · 광역 토글 비활성",
-                  page.locator('[aria-label="광역버스·GTX 탔어요"]').is_disabled(), True)
+                  page.locator('[aria-label="광역 3,000원 이상 포함"]').is_disabled(), True)
             # 왕복 전환 반올림 손실 (SPEC: 79,999원·40회)
-            page.locator('.seg button', has_text="총액으로").click()
+            page.locator('.seg button', has_text="총액").click()
             set_total(page, "79999")
             set_trips(page, 40, current=30)
-            page.locator('.seg button', has_text="편도 요금 × 횟수").click()
+            page.locator('.seg button', has_text="편도×횟수").click()
             page.wait_for_timeout(100)
             check("79,999 → 편도 2,000", page.locator('input[aria-label="편도 요금"]').input_value(), "2,000")
-            page.locator('.seg button', has_text="총액으로").click()
+            page.locator('.seg button', has_text="총액").click()
             page.wait_for_timeout(100)
             check("다시 총액 80,000", page.locator('input[aria-label="월 교통비"]').input_value(), "80,000")
             # 편도 0회
-            page.locator('.seg button', has_text="편도 요금 × 횟수").click()
+            page.locator('.seg button', has_text="편도×횟수").click()
             page.locator('input[aria-label="월 이용 횟수"]').fill("0")
             page.locator('input[aria-label="편도 요금"]').fill("2000")
             page.wait_for_timeout(100)
             s = read_state(page)
             check("편도 0회 · 총액 0", s["refund"], 0)
             check("편도 0회 · NaN 없음", "NaN" in json.dumps(s, ensure_ascii=False), False)
-            page.locator('.seg button', has_text="총액으로").click()
+            page.locator('.seg button', has_text="총액").click()
             page.wait_for_timeout(100)
             set_trips(page, 40, current=0)
 
@@ -349,6 +390,7 @@ def run():
 
             # --- 복사 · 저장 · 최근 계산 ---
             open_page(page)
+            show_result(page)
             set_total(page, "80000")
             page.locator('button', has_text="결과 복사").click()
             page.wait_for_timeout(400)
@@ -384,7 +426,7 @@ def run():
             page.wait_for_timeout(200)
             after = read_state(page)
             check("알림 토글 반전", (before, after["notify"]), ("true", "false"))
-            check("비토스 브라우저 · 알림 저장 불가 안내", "이 화면에만" in (after["status"] or ""), True)
+            check("비토스 브라우저 · 알림 저장 불가 안내", "이 화면에만" in (after["notifyStatus"] or ""), True)
             page.reload(wait_until="networkidle")
             page.wait_for_timeout(300)
             check("비토스 브라우저 · 새로고침 후 기본 ON(기기 저장 없음)", read_state(page)["notify"], "true")
@@ -392,6 +434,7 @@ def run():
             page.wait_for_timeout(150)
 
             # --- 공유 ---
+            show_result(page)
             page.locator('button', has_text="결과 공유").click()
             page.wait_for_timeout(500)
             s = read_state(page)
@@ -477,6 +520,8 @@ def run():
             """)
             p2.goto(BASE, wait_until="networkidle")
             p2.wait_for_timeout(300)
+            p2.locator("button", has_text="예상 환급액 보기").click()
+            p2.wait_for_timeout(300)
 
             def st():
                 return p2.evaluate("""() => ({
@@ -505,6 +550,8 @@ def run():
             p2.locator('.history-item').first.click()
             p2.wait_for_timeout(200)
             check("모의 호스트 · 기록 복원", st()["total"], "80,005")
+            p2.locator("button", has_text="예상 환급액 보기").click()
+            p2.wait_for_timeout(300)
             p2.locator('button', has_text="결과 공유").click()
             p2.wait_for_timeout(400)
             check("모의 호스트 · 공유 창", "공유 창을 열었어요" in (st()["status"] or ""), True)

@@ -1,5 +1,7 @@
 # 모두의카드 환급 계산기 — 프로토타입
 
+> **앱인토스 등록값** — 표시 이름: **모두의카드 계산기**(콘솔 10자 제한) · `appName`: **`modu-card-app`** · 워크스페이스 `kari`(`112329`) · https://apps-in-toss.toss.im/workspace/112329/mini-app/modu-card-app · 저장소 `hechul/modu-card-app`
+
 2026년 12월 기준 모두의카드(구 K-패스) 환급액을 계산하는 **단일 HTML 프로토타입**입니다.
 빌드·서버·설치 없이 `index.html`을 브라우저에서 열면 바로 동작합니다.
 
@@ -78,7 +80,7 @@ OFFSET_RATE = 0.30   // 2026-12-31 이후 0 또는 토글 제거
 
 - React/TypeScript + `@apps-in-toss/web-framework`로 UI 이식
 - `localStorage` → SDK `Storage.getItem / setItem`
-- `appName`·`displayName`·아이콘을 콘솔 등록값과 글자 단위로 일치
+- `appName`(**`modu-card-app`**)·`displayName`(**모두의카드 계산기**)·아이콘을 콘솔 등록값과 글자 단위로 일치
 - 알림 토글은 실제 푸시 동의·발송 연동(프로토타입은 설정 저장만)
 - 로그인·결제·서버 없이 유지
 

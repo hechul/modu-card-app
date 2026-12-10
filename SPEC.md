@@ -3,6 +3,11 @@
 작성 2026-12-10 · 정희철 님 승인 기획 · 프로토타입 `apps/modu-card/index.html`
 기준 시점: **2026년 12월 이용분** (2026년 8~10월 개편 이후 현행)
 
+- 앱인토스 콘솔: `kari` 워크스페이스(`112329`) · 표시 이름 **모두의카드 계산기** · `appName` **`modu-card-app`** · 앱 유형 비게임
+- 콘솔 앱 페이지: https://apps-in-toss.toss.im/workspace/112329/mini-app/modu-card-app
+- 저장소: `hechul/modu-card-app` (`main`)
+- 콘솔 '앱 이름' 입력란은 10자 제한이라 "모두의카드 환급 계산기"(12자) 대신 **모두의카드 계산기**로 등록했다. 앱 코드·매니페스트의 `displayName`도 이 값과 글자 단위로 맞춘다.
+
 ---
 
 ## 1. 한 줄 정의

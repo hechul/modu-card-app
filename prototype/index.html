@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F2F4F6">
+<meta name="description" content="2026년 모두의카드(구 K-패스) 환급액을 기본형·정액 일반형·정액 플러스형으로 비교하고, 부산 동백패스까지 한 번에 계산합니다.">
+<title>모두의카드 환급 계산기 · 2026</title>
+<style>
+  :root{
+    --bg:#F2F4F6;
+    --card:#FFFFFF;
+    --ink:#191F28;
+    --sub:#6B7684;
+    --weak:#B0B8C1;
+    --line:#E5E8EB;
+    --soft:#F9FAFB;
+    --teal:#0E7C74;
+    --teal-soft:#E6F4F1;
+    --teal-bright:#5FE3D2;
+    --warn:#B45309;
+    --warn-soft:#FFF7E6;
+    --r:24px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Noto Sans CJK KR","Noto Sans KR",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",system-ui,sans-serif;
+    font-size:15px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  button{font:inherit;color:inherit}
+  [hidden]{display:none !important}
+  .app{
+    max-width:430px;
+    margin:0 auto;
+    padding:26px 16px calc(36px + env(safe-area-inset-bottom));
+  }
+  @media (min-width:520px){
+    .app{padding-top:44px}
+  }
+
+  /* ---------- hero ---------- */
+  .hero{padding:4px 4px 20px}
+  .badge{
+    display:inline-flex;align-items:center;gap:7px;
+    background:var(--teal-soft);color:var(--teal);
+    font-size:12px;font-weight:700;letter-spacing:-.01em;
+    padding:7px 11px;border-radius:999px;
+  }
+  .badge .dot{width:6px;height:6px;border-radius:50%;background:var(--teal)}
+  .hero h1{
+    font-size:31px;line-height:1.22;letter-spacing:-.04em;font-weight:800;
+    margin:15px 0 9px;
+  }
+  .hero p{margin:0;color:var(--sub);font-size:14px;line-height:1.6}
+  .hero p b{color:var(--ink);font-weight:700}
+
+  /* ---------- card ---------- */
+  .card{
+    background:var(--card);border-radius:var(--r);
+    padding:20px;margin-bottom:12px;
+    box-shadow:0 1px 2px rgba(25,31,40,.04),0 8px 24px rgba(25,31,40,.03);
+  }
+  .card-head{display:flex;align-items:center;gap:8px;margin-bottom:17px}
+  .step{
+    font-size:11px;font-weight:800;color:var(--teal);
+    letter-spacing:.06em;font-variant-numeric:tabular-nums;
+  }
+  .card-head h2{margin:0;font-size:16px;font-weight:700;letter-spacing:-.02em}
+  .field + .field{margin-top:19px}
+  .field > label,.field-label{
+    display:block;font-size:13px;font-weight:600;color:var(--sub);
+    margin:0 2px 8px;
+  }
+
+  /* ---------- chips ---------- */
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{
+    appearance:none;border:1px solid var(--line);background:var(--soft);
+    height:42px;padding:0 13px;border-radius:12px;
+    font-size:13.5px;font-weight:600;letter-spacing:-.01em;
+    cursor:pointer;transition:background .15s,border-color .15s,color .15s;
+  }
+  .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+  .chip:active{transform:scale(.98)}
+  .hint{margin:8px 2px 0;font-size:12px;line-height:1.5;color:var(--sub)}
+
+  /* ---------- segmented ---------- */
+  .seg{
+    display:grid;grid-template-columns:1fr 1fr;gap:4px;
+    background:#F2F4F6;border-radius:12px;padding:4px;margin-bottom:17px;
+  }
+  .seg button{
+    height:40px;border:0;border-radius:9px;background:transparent;
+    font-size:12.5px;font-weight:600;color:var(--sub);cursor:pointer;
+  }
+  .seg button[aria-pressed="true"]{
+    background:#fff;color:var(--ink);
+    box-shadow:0 1px 3px rgba(25,31,40,.12);
+  }
+
+  /* ---------- amount ---------- */
+  .amount{
+    display:flex;align-items:center;gap:5px;
+    background:var(--soft);border:1px solid var(--line);
+    border-radius:16px;padding:13px 15px;
+  }
+  .amount:focus-within{border-color:#C6CDD4;background:#fff}
+  .amount input{
+    border:0;background:transparent;outline:none;
+    flex:1 1 auto;width:0;min-width:0;text-align:right;
+    font-family:inherit;
+    font-size:28px;font-weight:800;letter-spacing:-.035em;color:var(--ink);
+    font-variant-numeric:tabular-nums;
+  }
+  .amount input::placeholder{color:var(--weak);font-weight:600}
+  .amount > span{font-size:15px;font-weight:600;color:var(--sub);flex:none}
+  .amount.small{padding:10px 12px;border-radius:13px}
+  .amount.small input{font-size:20px;letter-spacing:-.03em}
+  .amount.small > span{font-size:13px}
+
+  .presets{display:flex;gap:6px;margin-top:8px}
+  .preset{
+    appearance:none;border:1px solid var(--line);background:#fff;
+    height:32px;padding:0 11px;border-radius:9px;
+    font-size:12px;font-weight:600;color:var(--sub);cursor:pointer;
+  }
+  .preset:active{background:var(--soft)}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .calc-line{margin:11px 2px 0;font-size:13px;color:var(--sub)}
+  .calc-line b{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+
+  /* ---------- stepper ---------- */
+  .stepper{
+    display:flex;align-items:center;justify-content:space-between;
+    background:var(--soft);border:1px solid var(--line);
+    border-radius:14px;padding:5px 6px;
+  }
+  .stepper button{
+    width:42px;height:42px;border:0;border-radius:11px;background:#fff;
+    font-size:21px;font-weight:500;line-height:1;color:var(--ink);
+    cursor:pointer;box-shadow:0 1px 2px rgba(25,31,40,.09);
+  }
+  .stepper button:active{background:#F2F4F6}
+  .stepper output{
+    font-size:16px;font-weight:700;letter-spacing:-.02em;
+    font-variant-numeric:tabular-nums;
+  }
+
+  /* ---------- switch ---------- */
+  .switch-row{
+    display:flex;align-items:center;justify-content:space-between;gap:14px;
+    padding-top:16px;margin-top:16px;border-top:1px solid var(--line);
+  }
+  .switch-row.no-line{border-top:0;margin-top:0;padding-top:0}
+  .switch-row .txt b{display:block;font-size:13.5px;font-weight:600;letter-spacing:-.01em}
+  .switch-row .txt small{display:block;margin-top:3px;font-size:11.5px;line-height:1.45;color:var(--sub)}
+  .switch{
+    position:relative;flex:none;width:52px;height:32px;border:0;border-radius:999px;
+    background:#D7DCE1;cursor:pointer;transition:background .18s;
+  }
+  .switch::after{
+    content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;
+    background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.22);transition:transform .18s;
+  }
+  .switch[aria-checked="true"]{background:var(--teal)}
+  .switch[aria-checked="true"]::after{transform:translateX(20px)}
+  .switch:disabled{opacity:.55;cursor:default}
+  .subfield{margin-top:11px;padding:13px;background:var(--soft);border-radius:14px}
+  .subfield .field-label{margin-bottom:7px;font-size:12px}
+
+  /* ---------- advanced ---------- */
+  .more{margin-top:16px;border-top:1px solid var(--line);padding-top:2px}
+  .more > summary{
+    list-style:none;cursor:pointer;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 2px 2px;font-size:13px;font-weight:600;color:var(--sub);
+  }
+  .more > summary::-webkit-details-marker{display:none}
+  .more > summary::after{
+    content:"+";font-size:17px;font-weight:500;color:var(--weak);
+    transition:transform .18s;
+  }
+  .more[open] > summary::after{transform:rotate(45deg)}
+  .more-body{padding-top:12px}
+  .more-body .switch-row{margin-top:0;padding-top:14px}
+  .more-body .switch-row:first-child{border-top:0;padding-top:0}
+
+  /* ---------- summary ---------- */
+  .result{margin:20px 0 14px}
+  .summary{
+    background:var(--ink);color:#fff;border-radius:var(--r);
+    padding:22px 21px 20px;
+    box-shadow:0 14px 34px rgba(25,31,40,.18);
+  }
+  .summary-top{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    font-size:11.5px;color:#AEB8C4;letter-spacing:-.01em;
+  }
+  .winner-pill{
+    flex:none;background:rgba(95,227,210,.14);color:var(--teal-bright);
+    font-size:11px;font-weight:700;padding:6px 10px;border-radius:999px;
+    letter-spacing:-.01em;
+  }
+  .refund{display:flex;align-items:baseline;gap:3px;margin-top:9px}
+  .refund b{
+    font-size:clamp(34px,10vw,42px);line-height:1.08;font-weight:800;
+    letter-spacing:-.045em;font-variant-numeric:tabular-nums;
+  }
+  .refund > span{font-size:17px;font-weight:600;color:#C9D1DA}
+  .summary-sub{margin-top:5px;font-size:12px;line-height:1.45;color:#9AA4B2}
+  .summary-line{height:1px;background:rgba(255,255,255,.12);margin:18px 0 14px}
+  .burden{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .burden span{font-size:12.5px;color:#AEB8C4}
+  .burden b{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+
+  .warn{
+    margin:10px 2px 0;padding:11px 13px;border-radius:12px;
+    background:var(--warn-soft);color:var(--warn);
+    font-size:12px;line-height:1.5;
+  }
+
+  /* ---------- method rows ---------- */
+  .methods{
+    background:#fff;border-radius:var(--r);padding:8px 8px 10px;margin-top:10px;
+    box-shadow:0 1px 2px rgba(25,31,40,.04),0 8px 24px rgba(25,31,40,.03);
+  }
+  .methods-head{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:11px 11px 6px;
+  }
+  .methods-head h3{margin:0;font-size:13px;font-weight:700;letter-spacing:-.01em}
+  .methods-head span{font-size:10.5px;color:var(--weak);letter-spacing:-.01em}
+  .method{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:12px 11px;border-radius:14px;
+  }
+  .method + .method{border-top:1px solid #F2F4F6}
+  .method.on{background:var(--teal-soft);border-top-color:transparent}
+  .method.on + .method{border-top-color:transparent}
+  .method.dim{opacity:.5}
+  .m-left{min-width:0}
+  .m-name{font-size:13.5px;font-weight:600;letter-spacing:-.01em;display:flex;align-items:center;gap:6px}
+  .tag{
+    display:inline-block;font-size:9.5px;font-weight:700;color:var(--sub);
+    background:#F2F4F6;border-radius:6px;padding:2px 5px;letter-spacing:0;
+  }
+  .method.on .tag{background:rgba(14,124,116,.1);color:var(--teal)}
+  .m-desc{
+    margin-top:3px;font-size:10.5px;line-height:1.35;color:var(--sub);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .m-amt{
+    flex:none;font-size:15px;font-weight:700;letter-spacing:-.02em;
+    font-variant-numeric:tabular-nums;
+  }
+  .method.on .m-amt{color:var(--teal)}
+  .method .check{
+    display:none;width:15px;height:15px;border-radius:50%;
+    background:var(--teal);color:#fff;font-size:9px;line-height:15px;text-align:center;
+  }
+  .method.on .check{display:inline-block}
+
+  .busan-card .m-desc{white-space:normal;overflow:visible;text-overflow:clip}
+  .busan-card .note{margin:8px 11px 2px;font-size:10.5px;line-height:1.5;color:var(--sub)}
+
+  /* ---------- actions ---------- */
+  .actions{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+  .btn{
+    width:100%;height:52px;border-radius:16px;cursor:pointer;
+    font-size:15px;font-weight:700;letter-spacing:-.01em;
+    transition:transform .12s,background .15s;
+  }
+  .btn:active{transform:scale(.99)}
+  .btn.primary{border:0;background:var(--teal);color:#fff;box-shadow:0 6px 16px rgba(14,124,116,.2)}
+  .btn.ghost{border:1px solid var(--line);background:#fff;color:var(--ink);height:46px;font-size:13px;font-weight:600}
+  .footnote{margin:12px 3px 0;font-size:10.5px;line-height:1.5;color:#8B95A1}
+
+  .formula{margin-top:12px;border-top:1px solid var(--line);padding-top:2px}
+  .formula > summary{
+    list-style:none;cursor:pointer;padding:13px 2px 2px;
+    font-size:12px;font-weight:600;color:var(--sub);
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  .formula > summary::-webkit-details-marker{display:none}
+  .formula > summary::after{content:"+";font-size:16px;color:var(--weak)}
+  .formula[open] > summary::after{content:"−"}
+  .formula-body{padding:10px 2px 2px}
+  .formula-body p{margin:0 0 7px;font-size:11.5px;line-height:1.55;color:var(--sub)}
+  .formula-body p b{color:var(--ink);font-weight:700}
+  .formula-body p span{color:var(--weak)}
+  .formula-body .note{margin:10px 0 0;color:var(--weak);font-size:10.5px}
+
+  /* ---------- history ---------- */
+  .history{margin-top:26px}
+  .history-head{display:flex;align-items:center;justify-content:space-between;padding:0 4px;margin-bottom:10px}
+  .history-head h2{margin:0;font-size:16px;font-weight:700;letter-spacing:-.02em}
+  .history-head button{
+    border:0;background:transparent;color:var(--weak);
+    font-size:11.5px;font-weight:600;cursor:pointer;padding:6px 4px;
+  }
+  .history-list{list-style:none;margin:0;padding:0}
+  .history-item{
+    display:block;width:100%;text-align:left;
+    border:0;background:#fff;border-radius:16px;
+    padding:14px 15px;margin-bottom:8px;cursor:pointer;
+    box-shadow:0 1px 2px rgba(25,31,40,.04);
+  }
+  .history-item:active{background:var(--soft)}
+  .h-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10.5px;color:var(--weak)}
+  .h-main{display:flex;align-items:baseline;gap:7px;margin-top:6px;font-size:13px}
+  .h-main b{font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .h-arrow{color:var(--weak);font-size:11px}
+  .h-refund{color:var(--teal)}
+  .h-sub{margin-top:3px;font-size:10.5px;color:var(--sub)}
+  .empty{
+    margin:0;padding:22px 12px;text-align:center;
+    background:#fff;border-radius:16px;color:var(--weak);font-size:12px;line-height:1.5;
+  }
+
+  /* ---------- timeline ---------- */
+  .timeline{margin-top:20px}
+  .timeline > summary{
+    list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;
+    font-size:13px;font-weight:700;letter-spacing:-.01em;
+  }
+  .timeline > summary::-webkit-details-marker{display:none}
+  .timeline > summary::after{content:"+";font-size:17px;font-weight:400;color:var(--weak)}
+  .timeline[open] > summary::after{content:"−"}
+  .timeline ul{list-style:none;margin:14px 0 0;padding:0}
+  .timeline li{
+    display:flex;gap:10px;padding:8px 0;
+    border-top:1px solid #F2F4F6;font-size:11.5px;line-height:1.5;color:var(--sub);
+  }
+  .timeline li b{flex:none;width:54px;color:var(--ink);font-weight:700;font-size:11px}
+
+  /* ---------- footer ---------- */
+  .foot{margin-top:8px}
+  .notify{padding:17px 18px}
+  .notify .note{margin:10px 0 0;font-size:10.5px;line-height:1.5;color:#8B95A1}
+  .disclaimer{
+    margin:14px 4px 0;font-size:10.5px;line-height:1.55;color:#8B95A1;
+  }
+  .tiny{margin:6px 4px 0;font-size:10px;color:#9AA4B2}
+
+  /* ---------- toast ---------- */
+  .toast{
+    position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));
+    transform:translate(-50%,14px);z-index:50;
+    max-width:calc(100vw - 40px);
+    background:rgba(25,31,40,.94);color:#fff;
+    font-size:12.5px;font-weight:600;letter-spacing:-.01em;
+    padding:11px 16px;border-radius:999px;
+    opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width:359px){
+    .app{padding-left:13px;padding-right:13px}
+    .card{padding:17px}
+    .hero h1{font-size:28px}
+    .chip{height:40px;padding:0 11px;font-size:12.5px}
+    .refund b{font-size:33px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none !important}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="hero">
+    <span class="badge"><span class="dot"></span>2026.12 기준</span>
+    <h1>모두의카드<br>환급 계산기</h1>
+    <p>K-패스에서 이름만 바뀌었어요.<br>세 방식 중 <b>가장 큰 금액</b>이 자동으로 들어옵니다.</p>
+  </header>
+
+  <!-- 01 조건 -->
+  <section class="card" aria-labelledby="condTitle">
+    <div class="card-head"><span class="step">01</span><h2 id="condTitle">내 조건</h2></div>
+
+    <div class="field">
+      <label id="regionLabel">지역</label>
+      <div class="chips" role="group" aria-labelledby="regionLabel">
+        <button type="button" class="chip" data-region="metro" aria-pressed="true">수도권</button>
+        <button type="button" class="chip" data-region="busan" aria-pressed="false">부산</button>
+        <button type="button" class="chip" data-region="local" aria-pressed="false">기타 지방권</button>
+      </div>
+      <p class="hint" id="regionHint"></p>
+    </div>
+
+    <div class="field">
+      <label id="targetLabel">대상</label>
+      <div class="chips" role="group" aria-labelledby="targetLabel">
+        <button type="button" class="chip" data-target="general" aria-pressed="true">일반</button>
+        <button type="button" class="chip" data-target="youth" aria-pressed="false">청년</button>
+        <button type="button" class="chip" data-target="senior2" aria-pressed="false">어르신·2자녀</button>
+        <button type="button" class="chip" data-target="family3" aria-pressed="false">3자녀 이상</button>
+        <button type="button" class="chip" data-target="low" aria-pressed="false">저소득</button>
+      </div>
+      <p class="hint" id="targetHint"></p>
+    </div>
+  </section>
+
+  <!-- 02 교통비 -->
+  <section class="card" aria-labelledby="payTitle">
+    <div class="card-head"><span class="step">02</span><h2 id="payTitle">이번 달 대중교통</h2></div>
+
+    <div class="seg" role="group" aria-label="입력 방식">
+      <button type="button" data-mode="total" aria-pressed="true">총액으로</button>
+      <button type="button" data-mode="trip" aria-pressed="false">편도 요금 × 횟수</button>
+    </div>
+
+    <div id="totalWrap">
+      <label class="field-label" for="totalInput">월 교통비</label>
+      <div class="amount">
+        <input id="totalInput" type="text" inputmode="numeric" autocomplete="off" value="80,000" aria-label="월 교통비">
+        <span>원</span>
+      </div>
+      <div class="presets" aria-label="빠른 금액">
+        <button type="button" class="preset" data-amount="50000">5만</button>
+        <button type="button" class="preset" data-amount="80000">8만</button>
+        <button type="button" class="preset" data-amount="120000">12만</button>
+      </div>
+      <p class="hint">시외·고속버스, KTX·SRT는 빼고 대중교통만 넣어 주세요.</p>
+    </div>
+
+    <div id="tripWrap" hidden>
+      <div class="grid2">
+        <div>
+          <label class="field-label" for="fareInput">편도 요금</label>
+          <div class="amount small">
+            <input id="fareInput" type="text" inputmode="numeric" autocomplete="off" value="1,500" aria-label="편도 요금">
+            <span>원</span>
+          </div>
+        </div>
+        <div>
+          <label class="field-label" for="countInput">월 횟수</label>
+          <div class="amount small">
+            <input id="countInput" type="text" inputmode="numeric" autocomplete="off" value="40" aria-label="월 이용 횟수">
+            <span>회</span>
+          </div>
+        </div>
+      </div>
+      <p class="calc-line" id="calcLine">1,500원 × 40회 = <b>60,000원</b></p>
+      <p class="hint">환승까지 묶은 1회 요금이에요. 버스에서 지하철로 갈아타도 1회로 세요.</p>
+    </div>
+
+    <div class="field" id="tripsField">
+      <label class="field-label">월 이용 횟수</label>
+      <div class="stepper">
+        <button type="button" id="tripsMinus" aria-label="이용 횟수 줄이기">−</button>
+        <output id="tripsOut">40회</output>
+        <button type="button" id="tripsPlus" aria-label="이용 횟수 늘리기">+</button>
+      </div>
+      <p class="hint">월 15회 이상이어야 환급돼요. 환승은 1회로 세요.</p>
+    </div>
+
+    <div class="switch-row">
+      <div class="txt">
+        <b>광역버스·GTX 탔어요</b>
+        <small id="highHint">1회 3,000원 이상 통행이면 켜 주세요.</small>
+      </div>
+      <button type="button" class="switch" id="highToggle" role="switch" aria-checked="false" aria-label="광역버스·GTX 포함"></button>
+    </div>
+    <div class="subfield" id="highField" hidden>
+      <label class="field-label" for="highInput">그중 3,000원 이상 이용액</label>
+      <div class="amount small">
+        <input id="highInput" type="text" inputmode="numeric" autocomplete="off" value="" placeholder="0" aria-label="3,000원 이상 이용액">
+        <span>원</span>
+      </div>
+      <p class="hint">3,000원 이상 통행이 없다면 토글을 다시 꺼 주세요.</p>
+    </div>
+
+    <details class="more">
+      <summary>더 정확하게 (선택)</summary>
+      <div class="more-body">
+        <div class="switch-row">
+          <div class="txt">
+            <b>출퇴근 시차시간대 이용</b>
+            <small>2026.12.31까지 기본형 환급률 +30%p</small>
+          </div>
+          <button type="button" class="switch" id="offsetToggle" role="switch" aria-checked="false" aria-label="시차시간대 이용 포함"></button>
+        </div>
+        <div class="subfield" id="offsetField" hidden>
+          <label class="field-label" for="offsetInput">그중 시차시간대 이용액 (5:30~6:30, 9~10시, 16~17시, 19~20시)</label>
+          <div class="amount small">
+            <input id="offsetInput" type="text" inputmode="numeric" autocomplete="off" value="" placeholder="0" aria-label="시차시간대 이용액">
+            <span>원</span>
+          </div>
+          <p class="hint">시차시간대에 탄 금액만 넣으면 기본형에만 30%p가 더 붙어요.</p>
+        </div>
+        <div class="switch-row">
+          <div class="txt">
+            <b>이번 달이 가입 첫 달</b>
+            <small>15회 미만이어도 환급돼요</small>
+          </div>
+          <button type="button" class="switch" id="firstToggle" role="switch" aria-checked="false" aria-label="가입 첫 달"></button>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <!-- 결과 -->
+  <section class="result" aria-live="polite">
+    <div class="summary">
+      <div class="summary-top">
+        <span>이번 달 가장 유리한 방법</span>
+        <span class="winner-pill" id="winnerPill">정액 일반형</span>
+      </div>
+      <div class="refund"><b id="refundAmount">18,000</b><span>원</span></div>
+      <div class="summary-sub" id="summarySub">월 80,000원 중 돌려받는 금액</div>
+      <div class="summary-line"></div>
+      <div class="burden"><span>내가 내는 돈</span><b id="burdenAmount">62,000원</b></div>
+    </div>
+
+    <p class="warn" id="warnLine" hidden></p>
+
+    <div class="methods" id="methodsCard">
+      <div class="methods-head"><h3>모두의카드 세 방식</h3><span>가장 큰 금액 자동 적용</span></div>
+
+      <div class="method" data-method="basic">
+        <div class="m-left">
+          <div class="m-name">기본형 <span class="tag">정률</span><span class="check">✓</span></div>
+          <div class="m-desc" id="basicDesc">20%</div>
+        </div>
+        <div class="m-amt" id="basicAmt">16,000원</div>
+      </div>
+
+      <div class="method" data-method="normal">
+        <div class="m-left">
+          <div class="m-name">정액 일반형 <span class="tag">3,000원 미만</span><span class="check">✓</span></div>
+          <div class="m-desc" id="normalDesc">80,000원 − 기준 62,000원</div>
+        </div>
+        <div class="m-amt" id="normalAmt">18,000원</div>
+      </div>
+
+      <div class="method" data-method="plus">
+        <div class="m-left">
+          <div class="m-name">정액 플러스형 <span class="tag">광역 포함</span><span class="check">✓</span></div>
+          <div class="m-desc" id="plusDesc">80,000원 − 기준 100,000원</div>
+        </div>
+        <div class="m-amt" id="plusAmt">0원</div>
+      </div>
+    </div>
+
+    <div class="methods busan-card" id="busanCard" hidden>
+      <div class="methods-head"><h3>부산 동백패스와 비교</h3><span>큰 쪽 자동 지급</span></div>
+
+      <div class="method" data-busan="only">
+        <div class="m-left">
+          <div class="m-name">동백패스만 <span class="tag">최대 45,000원</span><span class="check">✓</span></div>
+          <div class="m-desc">부산 교통비 − 45,000원</div>
+        </div>
+        <div class="m-amt" id="busanOnlyAmt">0원</div>
+      </div>
+
+      <div class="method" data-busan="linked">
+        <div class="m-left">
+          <div class="m-name">동백패스+모두의카드 <span class="check">✓</span></div>
+          <div class="m-desc">45,000원 초과분 전액 (상한 없음)</div>
+        </div>
+        <div class="m-amt" id="busanLinkedAmt">0원</div>
+      </div>
+
+      <p class="note">동백패스는 부산 관내 교통만 대상이에요(2000번 제외). 2026년 4월 1일부터 둘 다 가입하면 1만원은 동백전, 나머지는 계좌로 받아요.</p>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn primary" id="copyBtn">결과 복사</button>
+      <button type="button" class="btn ghost" id="saveBtn">이 계산 저장</button>
+    </div>
+    <p class="footnote">2026년 12월 이용분 기준 · 월 15회 이상 · 실제 금액은 모두의카드 앱 MY에서 확인하세요.</p>
+
+    <details class="formula">
+      <summary>이렇게 계산했어요</summary>
+      <div class="formula-body">
+        <p><b>기본형</b> 월 이용액 × 환급률 <span>(시차시간대 이용액은 +30%p)</span></p>
+        <p><b>정액 일반형</b> (월 이용액 − 1회 3,000원 이상 이용액) − 일반형 기준금액</p>
+        <p><b>정액 플러스형</b> 월 이용액 − 플러스형 기준금액</p>
+        <p class="note">세 방식 중 가장 큰 금액 하나가 자동 적용돼요. 1회는 환승까지 묶은 한 번의 이동이에요.</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- 최근 계산 -->
+  <section class="history" aria-labelledby="historyTitle">
+    <div class="history-head">
+      <h2 id="historyTitle">최근 계산</h2>
+      <button type="button" id="clearHistory" hidden>전체 삭제</button>
+    </div>
+    <ul class="history-list" id="historyList"></ul>
+    <p class="empty" id="historyEmpty">아직 저장한 계산이 없어요.<br>결과를 복사하거나 ‘이 계산 저장’을 눌러 보세요.</p>
+  </section>
+
+  <details class="card timeline">
+    <summary>2026년에 뭐가 바뀌었어요?</summary>
+    <ul>
+      <li><b>1월</b>정액형 신설, 월 60회·20만원 한도 폐지</li>
+      <li><b>4월</b>부산 동백패스+모두의카드 연계, 45,000원 초과분 전액</li>
+      <li><b>8월 12일</b>K-패스 → 모두의카드 명칭 변경</li>
+      <li><b>9월 1일</b>기후동행패스 출시, 기후동행카드 30일권 종료</li>
+      <li><b>10월</b>정액형 기준금액 원상 복구</li>
+      <li><b>12월 31일</b>시차 출퇴근 +30%p 한시 종료 예정</li>
+    </ul>
+  </details>
+
+  <footer class="foot">
+    <div class="card notify">
+      <div class="switch-row no-line">
+        <div class="txt">
+          <b>혜택 알림 받기</b>
+          <small>무료 광고 푸시 · 언제든 끌 수 있어요</small>
+        </div>
+        <button type="button" class="switch" id="notifyToggle" role="switch" aria-checked="true" aria-label="혜택 알림 받기"></button>
+      </div>
+      <p class="note">지금은 설정만 기기에 저장돼요. 앱 출시 후 알림이 연결됩니다.</p>
+    </div>
+    <p class="disclaimer">정부·지자체 공식 앱이 아니에요. 2026년 12월 기준으로 정리한 참고용 계산기이고, 실제 환급액은 모두의카드 앱에서 확인하세요.</p>
+    <p class="tiny">로그인·결제 없음 · 입력한 값은 이 기기에만 저장돼요.</p>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =========================================================
+     1. 정책 데이터 (2026.12 기준)
+     ========================================================= */
+  var REGIONS = {
+    metro: {
+      label: '수도권',
+      thresholds: {
+        general: { normal: 62000, plus: 100000 },
+        mid:     { normal: 55000, plus: 90000 },
+        low:     { normal: 45000, plus: 80000 }
+      }
+    },
+    busan: {
+      label: '부산',
+      thresholds: {
+        general: { normal: 55000, plus: 95000 },
+        mid:     { normal: 50000, plus: 85000 },
+        low:     { normal: 40000, plus: 75000 }
+      }
+    },
+    local: {
+      label: '기타 지방권',
+      thresholds: {
+        general: { normal: 55000, plus: 95000 },
+        mid:     { normal: 50000, plus: 85000 },
+        low:     { normal: 40000, plus: 75000 }
+      }
+    }
+  };
+
+  var TARGETS = {
+    general: { label: '일반', rate: 0.200, group: 'general' },
+    youth:   { label: '청년', rate: 0.300, group: 'mid' },
+    senior2: { label: '어르신·2자녀', rate: 0.300, group: 'mid' },
+    family3: { label: '3자녀 이상', rate: 0.500, group: 'low' },
+    low:     { label: '저소득', rate: 0.533, group: 'low' }
+  };
+
+  var BUSAN_FREE = 45000;
+  var BUSAN_CAP = 45000;
+  var OFFSET_RATE = 0.30; // 2026.12.31까지 한시
+
+  /* =========================================================
+     2. 계산 (순수 함수 — 테스트에서 그대로 사용)
+     ========================================================= */
+  function compute(input) {
+    var region = REGIONS[input.region] || REGIONS.metro;
+    var target = TARGETS[input.target] || TARGETS.general;
+    var total = Math.max(0, Math.floor(Number(input.total) || 0));
+    var trips = Math.max(0, Math.floor(Number(input.trips) || 0));
+    var high = Math.min(total, Math.max(0, Math.floor(Number(input.high) || 0)));
+    var offset = Math.min(total, Math.max(0, Math.floor(Number(input.offset) || 0)));
+    var firstMonth = !!input.firstMonth;
+
+    var th = region.thresholds[target.group];
+    var basic = Math.floor(total * target.rate + offset * OFFSET_RATE);
+    var normalBase = Math.max(0, total - high);
+    var normal = Math.max(0, normalBase - th.normal);
+    var plus = Math.max(0, total - th.plus);
+
+    var eligible = firstMonth || trips >= 15;
+    var moduBest = 0;
+    var moduWinner = 'none';
+    if (eligible) {
+      moduBest = basic;
+      moduWinner = 'basic';
+      if (normal > moduBest) { moduBest = normal; moduWinner = 'normal'; }
+      if (plus > moduBest) { moduBest = plus; moduWinner = 'plus'; }
+    }
+
+    var busan = null;
+    if (input.region === 'busan') {
+      var excess = Math.max(0, total - BUSAN_FREE);
+      busan = {
+        free: BUSAN_FREE,
+        only: Math.min(excess, BUSAN_CAP),
+        linked: excess
+      };
+    }
+
+    var finalRefund = moduBest;
+    var finalSource = moduWinner;
+    if (busan) {
+      // 같은 금액이면 상한이 없는 연계 쪽을 보여준다.
+      if (busan.linked > finalRefund) { finalRefund = busan.linked; finalSource = 'busanLinked'; }
+      if (busan.only > finalRefund) { finalRefund = busan.only; finalSource = 'busanOnly'; }
+    }
+    if (finalRefund <= 0) finalSource = 'none';
+
+    return {
+      region: input.region,
+      target: input.target,
+      total: total,
+      trips: trips,
+      high: high,
+      offset: offset,
+      rate: target.rate,
+      firstMonth: firstMonth,
+      eligible: eligible,
+      basic: basic,
+      normal: normal,
+      normalBase: normalBase,
+      plus: plus,
+      moduBest: moduBest,
+      moduWinner: moduWinner,
+      busan: busan,
+      finalRefund: finalRefund,
+      finalSource: finalSource,
+      burden: Math.max(0, total - finalRefund)
+    };
+  }
+
+  function winnerLabel(res) {
+    if (res.finalRefund <= 0) return '환급 없음';
+    switch (res.finalSource) {
+      case 'basic': return '기본형(정률)';
+      case 'normal': return '정액 일반형';
+      case 'plus': return '정액 플러스형';
+      case 'busanOnly': return '동백패스';
+      case 'busanLinked': return '동백패스+모두의카드';
+      default: return '환급 없음';
+    }
+  }
+
+  function formatWon(n) {
+    return Math.max(0, Math.round(Number(n) || 0)).toLocaleString('ko-KR');
+  }
+  function rateText(rate) {
+    var v = Math.round(rate * 1000) / 10;
+    return (Number.isInteger(v) ? String(v) : v.toFixed(1)) + '%';
+  }
+  function toInt(v) {
+    var d = String(v == null ? '' : v).replace(/[^\d]/g, '');
+    return d ? parseInt(d, 10) : 0;
+  }
+
+  var ModuCard = {
+    REGIONS: REGIONS,
+    TARGETS: TARGETS,
+    compute: compute,
+    winnerLabel: winnerLabel,
+    formatWon: formatWon
+  };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = ModuCard;
+  }
+  if (typeof document === 'undefined') return;
+
+  /* =========================================================
+     3. DOM / 상태
+     ========================================================= */
+  var $ = function (id) { return document.getElementById(id); };
+
+  var els = {
+    regionHint: $('regionHint'),
+    targetHint: $('targetHint'),
+    totalWrap: $('totalWrap'),
+    tripWrap: $('tripWrap'),
+    totalInput: $('totalInput'),
+    fareInput: $('fareInput'),
+    countInput: $('countInput'),
+    calcLine: $('calcLine'),
+    tripsField: $('tripsField'),
+    tripsOut: $('tripsOut'),
+    tripsMinus: $('tripsMinus'),
+    tripsPlus: $('tripsPlus'),
+    highToggle: $('highToggle'),
+    highHint: $('highHint'),
+    highField: $('highField'),
+    highInput: $('highInput'),
+    offsetToggle: $('offsetToggle'),
+    offsetField: $('offsetField'),
+    offsetInput: $('offsetInput'),
+    firstToggle: $('firstToggle'),
+    winnerPill: $('winnerPill'),
+    refundAmount: $('refundAmount'),
+    summarySub: $('summarySub'),
+    burdenAmount: $('burdenAmount'),
+    warnLine: $('warnLine'),
+    basicDesc: $('basicDesc'),
+    basicAmt: $('basicAmt'),
+    normalDesc: $('normalDesc'),
+    normalAmt: $('normalAmt'),
+    plusDesc: $('plusDesc'),
+    plusAmt: $('plusAmt'),
+    busanCard: $('busanCard'),
+    busanOnlyAmt: $('busanOnlyAmt'),
+    busanLinkedAmt: $('busanLinkedAmt'),
+    copyBtn: $('copyBtn'),
+    saveBtn: $('saveBtn'),
+    historyList: $('historyList'),
+    historyEmpty: $('historyEmpty'),
+    clearHistory: $('clearHistory'),
+    notifyToggle: $('notifyToggle'),
+    toast: $('toast')
+  };
+
+  var state = {
+    region: 'metro',
+    target: 'general',
+    mode: 'total',
+    total: 80000,
+    trips: 40,
+    fare: 1500,
+    count: 40,
+    highOn: false,
+    high: 0,
+    offsetOn: false,
+    offset: 0,
+    firstMonth: false
+  };
+
+  var lastResult = null;
+
+  function getTotal() {
+    if (state.mode === 'trip') return toInt(state.fare) * toInt(state.count);
+    return toInt(state.total);
+  }
+  function getTrips() {
+    return state.mode === 'trip' ? toInt(state.count) : toInt(state.trips);
+  }
+  function getHigh() {
+    if (state.mode === 'trip') return toInt(state.fare) >= 3000 ? getTotal() : 0;
+    return state.highOn ? toInt(state.high) : 0;
+  }
+  function getOffset() {
+    return state.offsetOn ? toInt(state.offset) : 0;
+  }
+
+  function currentInput() {
+    return {
+      region: state.region,
+      target: state.target,
+      total: getTotal(),
+      trips: getTrips(),
+      high: getHigh(),
+      offset: getOffset(),
+      firstMonth: state.firstMonth
+    };
+  }
+
+  function setNum(el, v) {
+    var s = v ? formatWon(v) : '';
+    if (el.value !== s) el.value = s;
+  }
+
+  function setPressed(selector, attr, value) {
+    var nodes = document.querySelectorAll(selector);
+    for (var i = 0; i < nodes.length; i++) {
+      nodes[i].setAttribute('aria-pressed', String(nodes[i].getAttribute(attr) === value));
+    }
+  }
+
+  function setSwitch(el, on) {
+    el.setAttribute('aria-checked', String(!!on));
+  }
+
+  /* =========================================================
+     4. 렌더
+     ========================================================= */
+  function render() {
+    var total = getTotal();
+    var res = compute(currentInput());
+    lastResult = res;
+
+    // 조건 칩
+    setPressed('[data-region]', 'data-region', state.region);
+    setPressed('[data-target]', 'data-target', state.target);
+    setPressed('[data-mode]', 'data-mode', state.mode);
+
+    // 입력 표시
+    els.totalWrap.hidden = state.mode !== 'total';
+    els.tripWrap.hidden = state.mode !== 'trip';
+    els.tripsField.hidden = state.mode !== 'total';
+    setNum(els.totalInput, state.total);
+    setNum(els.fareInput, state.fare);
+    setNum(els.countInput, state.count);
+    els.tripsOut.textContent = formatWon(toInt(state.trips)) + '회';
+
+    // 편도 계산 줄
+    var fare = toInt(state.fare);
+    var count = toInt(state.count);
+    els.calcLine.innerHTML = formatWon(fare) + '원 × ' + formatWon(count) + '회 = <b>' + formatWon(fare * count) + '원</b>';
+
+    // 광역 토글
+    var autoHigh = state.mode === 'trip' && fare >= 3000;
+    if (state.mode === 'trip') {
+      els.highToggle.disabled = true;
+      setSwitch(els.highToggle, autoHigh);
+      els.highHint.textContent = autoHigh
+        ? '편도 요금이 3,000원 이상이라 플러스형까지 비교해요.'
+        : '편도 요금이 3,000원 미만이라 일반형으로 계산해요.';
+      els.highField.hidden = true;
+    } else {
+      els.highToggle.disabled = false;
+      setSwitch(els.highToggle, state.highOn);
+      els.highHint.textContent = '1회 3,000원 이상 통행이면 켜 주세요.';
+      els.highField.hidden = !state.highOn;
+      setNum(els.highInput, state.high);
+    }
+
+    // 시차 / 첫 달
+    setSwitch(els.offsetToggle, state.offsetOn);
+    els.offsetField.hidden = !state.offsetOn;
+    setNum(els.offsetInput, state.offset);
+    setSwitch(els.firstToggle, state.firstMonth);
+
+    // 힌트
+    renderHints();
+
+    // 요약
+    els.winnerPill.textContent = winnerLabel(res);
+    els.refundAmount.textContent = formatWon(res.finalRefund);
+    els.burdenAmount.textContent = formatWon(res.burden) + '원';
+
+    if (res.busan) {
+      var busanBest = Math.max(res.busan.only, res.busan.linked);
+      els.summarySub.textContent = '월 ' + formatWon(total) + '원 · 모두의카드 ' + formatWon(res.moduBest) + '원 / 동백패스 ' + formatWon(busanBest) + '원';
+    } else {
+      els.summarySub.textContent = '월 ' + formatWon(total) + '원 중 돌려받는 금액';
+    }
+
+    // 세 방식
+    els.basicDesc.textContent = rateText(res.rate) + (res.offset > 0 ? ' + 시차 30%p' : '');
+    els.normalDesc.textContent = '3,000원 미만 ' + formatWon(res.normalBase) + '원 − 기준 ' + formatWon(REGIONS[state.region].thresholds[TARGETS[state.target].group].normal) + '원';
+    els.plusDesc.textContent = '전체 ' + formatWon(res.total) + '원 − 기준 ' + formatWon(REGIONS[state.region].thresholds[TARGETS[state.target].group].plus) + '원';
+
+    els.basicAmt.textContent = formatWon(res.basic) + '원';
+    els.normalAmt.textContent = formatWon(res.normal) + '원';
+    els.plusAmt.textContent = formatWon(res.plus) + '원';
+
+    markMethods(res);
+
+    // 부산
+    els.busanCard.hidden = !res.busan;
+    if (res.busan) {
+      els.busanOnlyAmt.textContent = formatWon(res.busan.only) + '원';
+      els.busanLinkedAmt.textContent = formatWon(res.busan.linked) + '원';
+      markBusan(res);
+    }
+
+    // 경고
+    var warnings = [];
+    if (res.total > 0 && !res.eligible) {
+      warnings.push('월 15회 미만이면 모두의카드 환급이 없어요. 가입 첫 달은 예외예요.' + (res.busan && res.finalRefund > 0 ? ' 동백패스는 횟수 조건이 없어요.' : ''));
+    }
+    if (state.mode === 'total' && state.highOn && toInt(state.high) > res.total) {
+      warnings.push('3,000원 이상 이용액이 월 교통비보다 커서 월 교통비까지로 계산했어요.');
+    }
+    if (state.offsetOn && toInt(state.offset) > res.total) {
+      warnings.push('시차시간대 이용액이 월 교통비보다 커서 월 교통비까지로 계산했어요.');
+    }
+    if (warnings.length) {
+      els.warnLine.textContent = warnings.join(' ');
+      els.warnLine.hidden = false;
+    } else {
+      els.warnLine.hidden = true;
+    }
+  }
+
+  function renderHints() {
+    var regionText = {
+      metro: '서울·경기·인천은 청년 만 39세까지예요. 기후동행패스·더경기패스·I-패스가 붙어요.',
+      busan: '부산은 일반 지방권 기준이에요. 아래에서 동백패스와 같이 비교해 드려요.',
+      local: '일반 지방권 기준이에요. 군 지역은 기준액이 더 낮고, 울산·경남·전남광주는 청년 39세까지예요.'
+    }[state.region];
+    els.regionHint.textContent = regionText;
+
+    var targetText = {
+      general: '만 35~64세 · 기본 20%',
+      youth: state.region === 'metro'
+        ? '만 19~39세(서울·경기·인천) · 기본 30% · 경기 고양시 35~39세는 일반'
+        : '만 19~34세 · 기본 30% (울산·경남·전남광주는 39세까지)',
+      senior2: '만 65세 이상 · 미성년 자녀 2명 부모 · 기본 30%',
+      family3: '미성년 자녀 3명 이상 부모 · 기본 50%',
+      low: '기초생활수급자·차상위계층 · 기본 53.3%'
+    }[state.target];
+    els.targetHint.textContent = targetText;
+  }
+
+  function markMethods(res) {
+    var rows = document.querySelectorAll('[data-method]');
+    for (var i = 0; i < rows.length; i++) {
+      var key = rows[i].getAttribute('data-method');
+      var on = res.moduWinner === key && res.moduBest > 0;
+      rows[i].classList.toggle('on', on);
+      rows[i].classList.toggle('dim', !res.eligible && res.total > 0);
+    }
+  }
+
+  function markBusan(res) {
+    var rows = document.querySelectorAll('[data-busan]');
+    var best = Math.max(res.busan.only, res.busan.linked);
+    var onKey = res.busan.linked >= res.busan.only ? 'linked' : 'only';
+    for (var i = 0; i < rows.length; i++) {
+      var key = rows[i].getAttribute('data-busan');
+      var on = best > 0 && key === onKey;
+      rows[i].classList.toggle('on', on);
+    }
+  }
+
+  /* =========================================================
+     5. 이벤트
+     ========================================================= */
+  document.querySelectorAll('[data-region]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      state.region = btn.getAttribute('data-region');
+      render();
+    });
+  });
+
+  document.querySelectorAll('[data-target]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      state.target = btn.getAttribute('data-target');
+      render();
+    });
+  });
+
+  document.querySelectorAll('[data-mode]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var next = btn.getAttribute('data-mode');
+      if (next === state.mode) return;
+      if (next === 'trip') {
+        var t = Math.max(1, toInt(state.trips));
+        state.fare = toInt(state.total) > 0
+          ? Math.max(100, Math.round((toInt(state.total) / t) / 100) * 100)
+          : 0;
+        state.count = t;
+      } else {
+        state.total = toInt(state.fare) * toInt(state.count);
+        state.trips = toInt(state.count);
+      }
+      state.mode = next;
+      render();
+    });
+  });
+
+  document.querySelectorAll('[data-amount]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      state.total = toInt(btn.getAttribute('data-amount'));
+      render();
+    });
+  });
+
+  els.totalInput.addEventListener('input', function () {
+    state.total = toInt(els.totalInput.value);
+    els.totalInput.value = state.total ? formatWon(state.total) : '';
+    render();
+  });
+
+  els.fareInput.addEventListener('input', function () {
+    state.fare = toInt(els.fareInput.value);
+    els.fareInput.value = state.fare ? formatWon(state.fare) : '';
+    render();
+  });
+
+  els.countInput.addEventListener('input', function () {
+    state.count = Math.min(200, toInt(els.countInput.value));
+    els.countInput.value = state.count ? formatWon(state.count) : '';
+    render();
+  });
+
+  els.tripsMinus.addEventListener('click', function () {
+    state.trips = Math.max(0, toInt(state.trips) - 1);
+    render();
+  });
+  els.tripsPlus.addEventListener('click', function () {
+    state.trips = Math.min(200, toInt(state.trips) + 1);
+    render();
+  });
+
+  els.highToggle.addEventListener('click', function () {
+    if (els.highToggle.disabled) return;
+    state.highOn = !state.highOn;
+    render();
+  });
+
+  els.highInput.addEventListener('input', function () {
+    state.high = toInt(els.highInput.value);
+    els.highInput.value = state.high ? formatWon(state.high) : '';
+    render();
+  });
+
+  els.offsetToggle.addEventListener('click', function () {
+    state.offsetOn = !state.offsetOn;
+    render();
+  });
+
+  els.offsetInput.addEventListener('input', function () {
+    state.offset = toInt(els.offsetInput.value);
+    els.offsetInput.value = state.offset ? formatWon(state.offset) : '';
+    render();
+  });
+
+  els.firstToggle.addEventListener('click', function () {
+    state.firstMonth = !state.firstMonth;
+    render();
+  });
+
+  /* =========================================================
+     6. 복사 / 저장
+     ========================================================= */
+  function buildCopyText() {
+    var res = lastResult || compute(currentInput());
+    var lines = [];
+    lines.push('[2026 모두의카드 환급 계산]');
+    lines.push(REGIONS[state.region].label + ' · ' + TARGETS[state.target].label + ' · 월 ' + formatWon(res.total) + '원 (' + formatWon(res.trips) + '회)');
+    lines.push('가장 유리한 방법: ' + winnerLabel(res));
+    lines.push('환급 ' + formatWon(res.finalRefund) + '원 / 실부담 ' + formatWon(res.burden) + '원');
+    lines.push('· 기본형 ' + formatWon(res.basic) + '원');
+    lines.push('· 정액 일반형 ' + formatWon(res.normal) + '원');
+    lines.push('· 정액 플러스형 ' + formatWon(res.plus) + '원');
+    if (res.busan) {
+      lines.push('· 동백패스만 ' + formatWon(res.busan.only) + '원');
+      lines.push('· 동백패스+모두의카드 ' + formatWon(res.busan.linked) + '원');
+    }
+    lines.push('※ 2026.12 기준 · 실제 금액은 모두의카드 앱에서 확인');
+    return lines.join('\n');
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () { return fallbackCopy(text); });
+    }
+    return Promise.resolve(fallbackCopy(text));
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '0';
+    ta.style.left = '0';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  var HISTORY_KEY = 'moducard.history.v1';
+  var NOTIFY_KEY = 'moducard.notify.v1';
+
+  function loadHistory() {
+    try {
+      var raw = localStorage.getItem(HISTORY_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+  function saveHistory(list) {
+    try { localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 5))); } catch (e) {}
+  }
+
+  function saveCurrent(silent) {
+    var res = lastResult || compute(currentInput());
+    var item = {
+      id: Date.now(),
+      ts: new Date().toISOString(),
+      region: state.region,
+      target: state.target,
+      mode: state.mode,
+      total: res.total,
+      trips: res.trips,
+      fare: toInt(state.fare),
+      count: toInt(state.count),
+      high: getHigh(),
+      offset: getOffset(),
+      firstMonth: state.firstMonth,
+      refund: res.finalRefund,
+      source: res.finalSource,
+      burden: res.burden
+    };
+    var list = loadHistory();
+    list.unshift(item);
+    saveHistory(list);
+    renderHistory();
+    if (!silent) toast('저장했어요');
+  }
+
+  function renderHistory() {
+    var list = loadHistory();
+    els.historyList.textContent = '';
+    els.historyEmpty.hidden = list.length > 0;
+    els.clearHistory.hidden = list.length === 0;
+
+    list.forEach(function (item) {
+      var li = document.createElement('li');
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'history-item';
+
+      var d = new Date(item.ts);
+      var dateStr = (d.getMonth() + 1) + '.' + String(d.getDate()).padStart(2, '0') + ' ' +
+        String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+
+      var top = document.createElement('span');
+      top.className = 'h-top';
+      var dateEl = document.createElement('span');
+      dateEl.textContent = dateStr;
+      var tags = document.createElement('span');
+      var regionLabel = REGIONS[item.region] ? REGIONS[item.region].label : item.region;
+      var targetLabel = TARGETS[item.target] ? TARGETS[item.target].label : item.target;
+      tags.textContent = regionLabel + ' · ' + targetLabel;
+      top.appendChild(dateEl);
+      top.appendChild(tags);
+
+      var main = document.createElement('span');
+      main.className = 'h-main';
+      var totalEl = document.createElement('b');
+      totalEl.textContent = formatWon(item.total) + '원';
+      var arrow = document.createElement('span');
+      arrow.className = 'h-arrow';
+      arrow.textContent = '→';
+      var refundEl = document.createElement('b');
+      refundEl.className = 'h-refund';
+      refundEl.textContent = formatWon(item.refund) + '원';
+      main.appendChild(totalEl);
+      main.appendChild(arrow);
+      main.appendChild(refundEl);
+
+      var sub = document.createElement('span');
+      sub.className = 'h-sub';
+      var srcLabel = item.source ? winnerLabel({ finalRefund: item.refund, finalSource: item.source }) : '환급 없음';
+      sub.textContent = srcLabel + ' · 실부담 ' + formatWon(item.burden) + '원';
+
+      btn.appendChild(top);
+      btn.appendChild(main);
+      btn.appendChild(sub);
+      btn.addEventListener('click', function () { restoreItem(item); });
+
+      li.appendChild(btn);
+      els.historyList.appendChild(li);
+    });
+  }
+
+  function restoreItem(item) {
+    state.region = item.region || 'metro';
+    state.target = item.target || 'general';
+    state.mode = item.mode === 'trip' ? 'trip' : 'total';
+    state.total = toInt(item.total);
+    state.trips = toInt(item.trips) || 40;
+    state.fare = toInt(item.fare) || 1500;
+    state.count = toInt(item.count) || toInt(item.trips) || 40;
+    state.highOn = toInt(item.high) > 0;
+    state.high = toInt(item.high);
+    state.offsetOn = toInt(item.offset) > 0;
+    state.offset = toInt(item.offset);
+    state.firstMonth = !!item.firstMonth;
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    toast('불러왔어요');
+  }
+
+  els.saveBtn.addEventListener('click', function () { saveCurrent(false); });
+
+  els.copyBtn.addEventListener('click', function () {
+    var text = buildCopyText();
+    copyText(text).then(function (ok) {
+      saveCurrent(true);
+      toast(ok ? '복사했어요 · 최근 계산에 저장' : '저장했어요. 복사는 길게 눌러 주세요');
+    });
+  });
+
+  els.clearHistory.addEventListener('click', function () {
+    if (!window.confirm('최근 계산을 모두 지울까요?')) return;
+    try { localStorage.removeItem(HISTORY_KEY); } catch (e) {}
+    renderHistory();
+    toast('지웠어요');
+  });
+
+  /* =========================================================
+     7. 알림 토글
+     ========================================================= */
+  var notifyOn = true;
+  try {
+    var nv = localStorage.getItem(NOTIFY_KEY);
+    notifyOn = nv === null ? true : nv === '1';
+  } catch (e) { notifyOn = true; }
+
+  function renderNotify() {
+    setSwitch(els.notifyToggle, notifyOn);
+  }
+  els.notifyToggle.addEventListener('click', function () {
+    notifyOn = !notifyOn;
+    try { localStorage.setItem(NOTIFY_KEY, notifyOn ? '1' : '0'); } catch (e) {}
+    renderNotify();
+    toast(notifyOn ? '알림을 켰어요' : '알림을 껐어요');
+  });
+
+  /* =========================================================
+     8. 토스트 / 시작
+     ========================================================= */
+  var toastTimer = null;
+  function toast(msg) {
+    els.toast.textContent = msg;
+    els.toast.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      els.toast.classList.remove('show');
+    }, 2300);
+  }
+
+  renderNotify();
+  renderHistory();
+  render();
+})();
+</script>
+</body>
+</html>

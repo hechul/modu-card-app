@@ -81,6 +81,7 @@ OFFSET_RATE = 0.30   // 2026-12-31 이후 0 또는 토글 제거
 - React/TypeScript + `@apps-in-toss/web-framework`로 UI 이식
 - `localStorage` → SDK `Storage.getItem / setItem`
 - `appName`(**`modu-card-app`**)·`displayName`(**모두의카드 계산기**)·아이콘을 콘솔 등록값과 글자 단위로 일치
+  - 앱인토스 WebView SDK 3.12.2의 `defineConfig` 스키마에는 `displayName` 필드가 없다. 표시 이름은 코드 안의 상수로 두고 화면 제목에 쓰며, 실제 노출 이름은 콘솔 등록값이 정한다.
 - 알림 토글은 실제 푸시 동의·발송 연동(프로토타입은 설정 저장만)
 - 로그인·결제·서버 없이 유지
 

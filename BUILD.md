@@ -1,3 +1,151 @@
+# 2단계 계산기 빌드 및 검증
+
+2026-12-10, 기준 커밋 `1c34c4fd530bdf0404ab0d9c299782b2138777ae`, 작업 브랜치 `codex/phase-2-modu-card-calculator`.
+
+| 항목 | 검증 결과 |
+| --- | --- |
+| 도구 | Node.js 24.22.3, npm 11.19.1, WebView SDK / 앱인토스 CLI 3.12.2 |
+| 앱 | React / React DOM 18.3.1, TypeScript 5.9.3, Vite 7.3.8 |
+| 단위 테스트 | 26/26 통과. SPEC 10장 17개와 경계값·모드 전환·저장·공유 9개 |
+| 브라우저 스모크 | Chromium 156.0.8078.79, Python Playwright 1.62.0. 모바일 너비 3건과 모의 SDK 호스트 1건 통과 |
+| AIT | 저장소 루트 `modu-card-app.ait`, 파일 80,115바이트, 압축 해제 파일 5개 합계 233,243바이트 |
+| 모델 | gpt-6.2-astra, 추론 수준 미확인 |
+
+## 재현
+
+저장소 루트에서 아래 순서로 실행한다. 캐시에 쓰기 권한이 있는 일반 환경에서는 기본 npm 캐시를 쓸 수 있다. CLI가 생성하는 deploymentId는 빌드마다 바뀔 수 있다.
+
+```sh
+npm ci --cache /tmp/modu-npm
+npm test
+npm run build
+npm exec -- ait --version
+```
+
+브라우저 스모크는 Python Playwright와 `/usr/bin/chromium`이 있는 환경에서 아래 두 명령을 각각 별도 터미널에서 실행한다.
+
+```sh
+npm run preview -- --host 127.0.0.1 --port 4176 --strictPort
+python tests/browser_smoke.py
+```
+
+320·390·430px의 배포용 첫 화면에서 수도권 일반·저소득, 부산 일반, 기타 지방권 일반 결과를 확인했다. 토스 호스트가 없는 브라우저에서 클립보드 쓰기와 execCommand 실패를 모의해 직접 선택 문구 및 세션 내 최근 계산 복원을 확인했다. 별도 모의 호스트에서는 번들에 포함된 SDK가 호출하는 저장·읽기·공유 메시지를 받아 최근 5건, 재로딩, 알림 기본값과 변경, 삭제 취소·승인, 딥링크와 공유 문구를 검사했다. 실제 토스 기기 저장소, 공개 등록 후 외부 공유 링크·QR 진입은 미검증이다.
+
+### 설치·테스트·빌드·브라우저 로그
+
+
+```text
+added 165 packages in 3s
+npm warn install-scripts 2 packages have install scripts not yet covered by allowScripts:
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts   protobufjs@7.6.6 (postinstall: node scripts/postinstall)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+```
+
+```text
+> modu-card-app@0.1.0 test
+> node --test tests/*.test.mjs
+
+✔ SPEC §10 #1 (5.266506ms)
+✔ SPEC §10 #2 (0.290705ms)
+✔ SPEC §10 #3 (0.24857ms)
+✔ SPEC §10 #4 (0.245633ms)
+✔ SPEC §10 #5 (0.337658ms)
+✔ SPEC §10 #6 (0.179862ms)
+✔ SPEC §10 #7 (0.183121ms)
+✔ SPEC §10 #8 (0.194144ms)
+✔ SPEC §10 #9 (0.293217ms)
+✔ SPEC §10 #10 (0.368048ms)
+✔ SPEC §10 #11 (0.277289ms)
+✔ SPEC §10 #12 (0.114233ms)
+✔ SPEC §10 #13 (0.144684ms)
+✔ SPEC §10 #14 (0.107456ms)
+✔ SPEC §10 #15 (0.077235ms)
+✔ SPEC §10 #16 (0.075967ms)
+✔ SPEC §10 #17 (0.242514ms)
+✔ rounding loss on conversion and zero journeys (0.560039ms)
+✔ fare boundary and high amount synchronization (0.394938ms)
+✔ 15th journey enables benefit; normal wins equal plus (0.135243ms)
+✔ high and offset clamp before save and copy (22.770262ms)
+✔ invalid and legacy history, five newest snapshots (0.882111ms)
+✔ unavailable SDK storage is recoverable (0.291586ms)
+✔ successful share skips copy (0.139823ms)
+✔ link failure falls back to clipboard (0.396844ms)
+✔ clipboard rejection tries execCommand and then manual selection (0.185035ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 173.647144
+```
+
+```text
+> modu-card-app@0.1.0 build
+> tsc --noEmit && vite build && ait build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 86 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.41 kB │ gzip:  0.30 kB
+dist/assets/index-BUyztLlr.css   13.05 kB │ gzip:  3.33 kB
+dist/assets/index-D_fMelfe.js   218.70 kB │ gzip: 71.43 kB
+✓ built in 1.03s
+│
+◆  앱인토스 빌드가 완료되었습니다. (modu-card-app.ait)
+│
+●  deploymentId: 01a25e82-10b9-71bf-8706-fabe0838b578
+```
+
+```text
+PASS 320px: entry, four estimates, manual share fallback, session history restore, no horizontal overflow
+PASS 390px: entry, four estimates, manual share fallback, session history restore, no horizontal overflow
+PASS 430px: entry, four estimates, manual share fallback, session history restore, no horizontal overflow
+PASS mocked SDK host: five-item retention, reload, notify, share payload, confirmed clear
+```
+
+## 번들 검증
+
+아래 검사는 ZIP CRC를 확인하고 임시 디렉터리에 추출한 일반 파일의 길이를 합산한다. 번들 안 웹 파일을 Vite 산출물과 직접 비교한다.
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from zipfile import ZipFile
+
+bundle = Path("modu-card-app.ait")
+with TemporaryDirectory() as temp, ZipFile(bundle) as archive:
+    assert archive.testzip() is None
+    archive.extractall(temp)
+    files = [p for p in Path(temp).rglob("*") if p.is_file()]
+    size = sum(p.stat().st_size for p in files)
+    for source in Path("dist").rglob("*"):
+        if source.is_file():
+            assert source.read_bytes() == (Path(temp)/"sources"/source.relative_to("dist")).read_bytes()
+    assert size < 100_000_000
+    print(f"{bundle}: {bundle.stat().st_size:,} bytes; {len(files)} extracted files: {size:,} bytes")
+```
+
+```text
+modu-card-app.ait: 80,115 bytes; 5 extracted files: 233,243 bytes
+```
+
+## 문제 해결과 출시 전 확인 항목
+
+- 첫 빌드에서 TypeScript가 환급 방식 키를 일반 문자열로 추론해 라벨 조회에 실패했다. 반환 키를 라벨의 실제 키 집합으로 지정하고 전체 설치·테스트·빌드를 다시 실행했다.
+- 최초 브라우저 검증에서 Vite의 기본 localhost 리스너에 IPv4로 연결할 수 없었다. 검증용 미리보기를 127.0.0.1에 명시적으로 바인딩해 재실행했다.
+- 총액을 편도로 전환할 때 SPEC 6-2의 100원 단위 반올림으로 왕복 전환 시 총액 차이가 생길 수 있다. 79,999원·40회가 편도 2,000원, 다시 총액 80,000원이 되는 사례를 테스트했다. 횟수가 0이면 환산 편도 요금을 0원으로 둔다.
+- 부산 연계 금액은 두 제도에 모두 가입한 경우로 표시한다. 부산시 안내는 동시 가입과 45,000원 초과분 연계를 명시한다. 15회 미만의 연계 지급 조건, 지급 수단별 배분, 원 단위 절사는 출시 전 실제 정산 기준과 대조할 항목이다. 이번 결과와 테스트는 SPEC의 수치를 따른다. [부산시 연계 안내](https://www.busan.go.kr/nbnews/1721108)
+- 시차시간대 가산은 2026년 12월 기준이다. 2027년 이용분을 계산하려면 적용 기간을 다시 확인해야 한다. [국토교통부 정책 안내](https://www.korea.kr/news/policyNewsView.do?newsId=148972677)
+- SDK 3.12.2는 요청된 `getTossShareLink`를 제공하며 타입 선언에서 deprecated로 표시한다. 이 버전에서 공식 대체 API는 `Share.createLink`다. 네이티브 공유 시트는 `Share.sendMessage`로 연다.
+
+---
+
 # 1단계 빌드 기록
 
 2026-12-10에 Linux에서 검증했다. 승인된 기준 커밋은 `d4199a4b179a42999ed138cdb98d363f910fa06e`다.
